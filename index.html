@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>송쌤과학 | 프롬프트랩</title>
 <meta name="description" content="성취기준에서 출발해 생성형 AI에 넣을 가상실험실 제작 요청서를 만들고, 받은 실험실이 노트북과 휴대폰에서 잘 열리는지 검사하는 교사용 도구">
-<meta name="version" content="3.1.0 · 2026-12-26">
+<meta name="version" content="3.1.1 · 2026-12-26">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230A7480'/%3E%3Cpath d='M6 6h12v9.5h-7L7.5 19v-3.5H6z M9 9.5h6 M9 12.2h4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -608,6 +608,8 @@ html{scroll-padding-top:64px}
 .ss-dialog.wide{width:min(720px,calc(100vw - 32px));max-height:min(760px,calc(100dvh - 32px))}
 .ss-dialog[open]{display:flex;flex-direction:column} .ss-dialog__body{min-height:0}
 .ss-dialog__head .ss-seg{margin-left:auto}
+/* 도움말 아래 「달라진 점」: 좁은 화면과 껍데기 안에서는 여기서 연다 */
+.help-news{flex:none;padding:var(--ss-2) var(--ss-3);border-top:1px solid var(--ss-l1)} .help-news .ssn-w{display:inline}
 .askfoot{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .askfoot .ss-btn{flex-direction:column;gap:4px;padding:8px 4px;min-height:52px;white-space:normal} .askfoot small{font-size:12px;font-weight:400;color:var(--ss-t2);line-height:1.3}
 .gcard{padding:var(--ss-4) 0;border-top:1px solid var(--ss-l1)} .gcard h4{margin-bottom:6px;font-size:15px;font-weight:700;color:var(--ss-t1)} .gcard h4 code{margin-right:8px;font:800 13px/1 var(--ss-font);color:var(--ss-accent)}
@@ -920,6 +922,74 @@ addEventListener('message',function(e){if(e.source===window||e.source===window.p
   var SongsamUI = w.SongsamUI = { version: '2.1.0', BRAND: BRAND, ICONS: ICONS, env: env, urls: {}, tool: tool, icon: icon, theme: theme, toast: toast, mount: mount, link: link };
 })(window, document);
 </script>
+<script>
+/* 송쌤과학 「달라진 점」 안내 1.0.1 (2026-12-26) — 어느 랩에나 이 파일 하나만 넣으면 된다. 스타일도 들어 있다.
+ * 1) 단추 자리:  <button type="button" data-ss-news></button>   (판 번호가 저절로 적히고, 새 판이면 점이 붙는다)
+ * 2) 내용:       SongsamNews.init({ id:'pdf', name:'송쌤과학 PDF랩', versions:[ {v:'2.1.0', d:'2026-12-26', t:'한 줄 제목', items:[['새로','…'],['바뀜','…'],['고침','…']]}, … ] })
+ *    맨 앞이 지금 판이다. 화면에 쓰는 판 번호도 SongsamNews.version에서 읽어 두 곳에 적지 않는다.
+ * 3) 단추 없이 열기: SongsamNews.open()   (React 앱은 이것만 불러도 된다)
+ * 글 규칙: 판마다 네 줄까지, 한 줄 40자 안쪽, 해요체. 코드·파일·저장소 이야기는 적지 않는다. */
+(function (w, d) {
+  'use strict';
+  var C = null, dlg = null, back = null, KIND = { '새로': 'n', '바뀜': 'c', '고침': 'f' };
+  var css = '.ssn-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--ss-t2,#43464D);font:500 12px/1 var(--ss-font,inherit);letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}' +
+    '.ssn-btn:hover{background:var(--ss-s2,#ECECE7);color:var(--ss-t1,#17181C)}.ssn-btn:focus-visible,.ssn-x:focus-visible,.ssn summary:focus-visible{outline:2px solid var(--ss-accent,#17181C);outline-offset:2px}' +
+    '.ssn-btn[data-new]::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--ss-accent,#1C5FCC)}@media(pointer:coarse){.ssn-btn{min-height:44px}.ssn-x{width:44px;height:44px}}' +
+    '.ssn{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:min(680px,calc(100dvh - 40px));padding:0;border:1px solid var(--ss-l1,#E1E1DB);border-radius:20px;background:var(--ss-s1,#fff);color:var(--ss-t1,#17181C);font-family:var(--ss-font,inherit);word-break:keep-all;overflow:hidden;box-shadow:0 24px 56px -16px rgb(0 0 0/.35)}' +
+    '.ssn:not([open]){display:none}.ssn[open]{display:flex;flex-direction:column}.ssn::backdrop{background:var(--ss-scrim,#17181C73)}.ssn *{box-sizing:border-box}' +
+    '.ssn-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:24px 24px 16px}.ssn-h h2{margin:0;font-size:24px;line-height:1.28;font-weight:300;letter-spacing:-.03em}.ssn-h h2 b{font-weight:800}.ssn-h p{margin:4px 0 0;font-size:13px;color:var(--ss-t2,#43464D)}' +
+    '.ssn-x{flex:none;width:40px;height:40px;margin:-6px -8px 0 0;border:0;border-radius:10px;background:transparent;color:inherit;cursor:pointer}.ssn-x:hover{background:var(--ss-s2,#ECECE7)}.ssn-x svg{display:block;margin:auto;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}' +
+    '.ssn-b{overflow:auto;overscroll-behavior:contain;margin:0 24px 24px;border-top:2px solid var(--ss-t1,#17181C)}.ssn-v{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--ss-l1,#E1E1DB)}.ssn-b>.ssn-v:last-child,.ssn details .ssn-v:last-child{border-bottom:0}' +
+    '.ssn-no{font-size:22px;font-weight:200;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.ssn-v[data-now] .ssn-no{font-weight:800;color:var(--ss-accent,#17181C)}.ssn-d{margin-top:4px;font-size:12px;color:var(--ss-t2,#43464D);font-variant-numeric:tabular-nums}' +
+    '.ssn-v h3{margin:2px 0 8px;font-size:15px;font-weight:700;line-height:1.45;letter-spacing:-.01em}.ssn-v ul{margin:0;padding:0;list-style:none}.ssn-v li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:2px 0;font-size:13px;line-height:1.6;color:var(--ss-t2,#43464D)}.ssn-k{font-weight:700;color:var(--ss-t1,#17181C)}.ssn-k--n{color:var(--ss-accent,#17181C)}' +
+    '.ssn summary{padding:14px 0;font-size:13px;font-weight:700;cursor:pointer}@media(max-width:640px){.ssn-w{display:none}}@media(max-width:480px){.ssn-h{padding:20px 18px 14px}.ssn-b{margin:0 18px 18px}.ssn-v{grid-template-columns:minmax(0,1fr)}.ssn-v>div:first-child{display:flex;align-items:baseline;gap:8px}.ssn-d{margin:0}}';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function date(s) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? m[1] + '.' + +m[2] + '.' + +m[3] + '.' : esc(s); }
+  function mem(v) { try { var k = 'ss-news-' + C.id; if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function block(x, i) {
+    return '<section class="ssn-v"' + (i === 0 ? ' data-now' : '') + '><div><div class="ssn-no">' + esc(x.v) + '</div><div class="ssn-d">' + date(x.d) + '</div></div><div><h3>' + esc(x.t) + '</h3><ul>' +
+      (x.items || []).map(function (n) { return '<li><span class="ssn-k ssn-k--' + (KIND[n[0]] || 'c') + '">' + esc(n[0]) + '</span><span>' + esc(n[1]) + '</span></li>'; }).join('') + '</ul></div></section>';
+  }
+  function style() { if (d.getElementById('ssn-css')) return; var s = d.createElement('style'); s.id = 'ssn-css'; s.textContent = css; d.head.appendChild(s); }
+  function paint() {
+    if (!C) return; var fresh = mem() !== C.versions[0].v;
+    d.querySelectorAll('[data-ss-news]').forEach(function (b) {
+      b.classList.add('ssn-btn'); b.innerHTML = '<span class="ssn-w">달라진 점</span>v' + esc(C.versions[0].v); b.title = '달라진 점 보기';
+      b.setAttribute('aria-label', '달라진 점 보기, 지금 버전 ' + C.versions[0].v + (fresh ? ', 새 소식 있음' : '')); b.toggleAttribute('data-new', fresh);
+    });
+  }
+  function open() {
+    if (!C) return; style(); back = d.activeElement;
+    if (!dlg) {
+      dlg = d.createElement('dialog'); dlg.className = 'ssn'; dlg.setAttribute('aria-labelledby', 'ssn-title');
+      dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('.ssn-x')) dlg.close(); });
+      dlg.addEventListener('close', function () { if (back && back.focus) back.focus(); }); d.body.appendChild(dlg);
+    }
+    var V = C.versions, old = V.slice(3);
+    dlg.innerHTML = '<header class="ssn-h"><div><h2 id="ssn-title">무엇이 <b>달라졌나요</b></h2><p>' + esc(C.name) + '</p></div><button type="button" class="ssn-x" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="ssn-b" tabindex="-1">' +
+      V.slice(0, 3).map(block).join('') + (old.length ? '<details><summary>이전 버전 ' + old.length + '개 더 보기</summary>' + old.map(function (x) { return block(x, 9); }).join('') + '</details>' : '') + '</div>';
+    if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+    mem(V[0].v); paint();
+  }
+  d.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-ss-news]'); if (b) { e.preventDefault(); open(); } });
+  w.SongsamNews = { version: null, open: open, paint: paint, init: function (c) {
+    if (!c || !c.versions || !c.versions.length) return; C = c; w.SongsamNews.version = c.versions[0].v; style();
+    paint(); if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', paint);
+  } };
+})(window, document);
+/* 달라진 점. 맨 앞이 지금 버전이고, 화면과 파일의 버전 번호·날짜도 여기서 읽는다(근거: 저장소 기록) */
+(function (w) {
+  /* 안내 창이 열려 있는 동안 도구 단축키가 뒤에서 움직이지 않게 한다(Esc로 닫기는 그대로 된다) */
+  w.addEventListener('keydown', function (e) { if (document.querySelector('dialog.ssn[open]')) e.stopImmediatePropagation(); }, true);
+  w.SongsamNews.init({ id: 'prompt', name: '송쌤과학 프롬프트랩', versions: [
+    { v: '3.1.1', d: '2026-12-26', t: '달라진 점을 바로 볼 수 있어요', items: [['새로', '무엇이 바뀌었는지 이 창에서 알려 줘요']] },
+    { v: '3.1.0', d: '2026-12-26', t: '요청서의 제작 규칙이 새로워졌어요', items: [['새로', '실험 장면을 더 넓게 쓰는 배치를 알려 줘요'], ['새로', '버전과 바뀐 점을 적는 칸도 부탁해요'], ['바뀜', '글씨를 페이퍼로지 굵기와 크기로 나눠요'], ['바뀜', '전체화면에서 장면이 실제로 넓어지게 해요']] },
+    { v: '3.0.0', d: '2026-12-26', t: '이름과 화면을 새로 바꿨어요', items: [['바뀜', '도구 이름이 「프롬프트랩」으로 바뀌었어요'], ['새로', '받은 실험실이 잘 열리는지 바로 검사해요'], ['새로', '긴 요청서를 네 번에 나눠 보낼 수 있어요'], ['새로', 'AI에 함께 줄 자료를 고를 수 있어요']] },
+    { v: '2.1', d: '2026-11-11', t: '단원과 요청서 길이를 다듬었어요', items: [['고침', '학년마다 단원이 맞지 않던 곳을 바로잡았어요'], ['새로', '쓰는 AI를 골라 요청서를 맞춰요'], ['새로', '요청서를 전체나 핵심만으로 골라요']] },
+    { v: '2.0', d: '2026-10-07', t: '모든 과목에서 쓸 수 있어요', items: [['새로', '과학이 아닌 과목의 요청서도 만들어요'], ['바뀜', '누르는 횟수를 줄였어요']] }
+  ] });
+})(window);
+</script>
 </head>
 <body class="ss-root">
 <a class="skip" href="#desk">작업 화면으로 건너뛰기</a>
@@ -929,6 +999,7 @@ addEventListener('message',function(e){if(e.source===window||e.source===window.p
   <span data-ss-brand data-ss-standalone></span>
   <span class="ss-vr" data-ss-standalone aria-hidden="true"></span>
   <a class="ss-bar__tool" href="#home" title="처음 화면으로" data-ss-standalone><span class="ss-mark ss-mark--sm" data-ss-icon="prompt"></span><span class="ss-bar__name">프롬프트랩</span></a>
+  <button class="ss-only-wide" type="button" data-ss-news data-ss-standalone></button>
   <a class="ss-btn ss-btn--quiet bar-home" href="#home" title="처음 화면으로"><span data-ss-icon="back"></span><span class="bar-home__t">처음</span></a>
   <span class="ss-bar__ctx" id="ctx"></span>
   <span class="ss-bar__acts">
@@ -980,7 +1051,7 @@ addEventListener('message',function(e){if(e.source===window||e.source===window.p
   <footer class="pl-foot">
     <p>과학 성취기준은 2022 개정 과학과 교육과정(교육부 고시 제2022-33호 [별책 9]), 제작 규칙은 송쌤과학 가상실험실 프로젝트 지침 v10.19를 간추린 것이에요.</p>
     <p>AI가 만든 결과는 초안이에요. 수치와 내용은 교과서와 견주어 확인해 주세요. 적은 내용은 이 브라우저에만 저장되고 어디로도 보내지 않아요.</p>
-    <p>ⓒ 2026 송쌤과학 · 무단 복제·상업적 이용 금지 · v3.1.0 · 2026-12-26</p>
+    <p>ⓒ 2026 송쌤과학 · 무단 복제·상업적 이용 금지 · v3.1.1 · 2026-12-26</p>
   </footer>
 </main>
 
@@ -1219,6 +1290,7 @@ addEventListener('message',function(e){if(e.source===window||e.source===window.p
 <dialog class="ss-dialog wide" id="helpDlg" aria-labelledby="helpTitle">
   <div class="ss-dialog__head"><h2 class="ss-t-head" id="helpTitle">사용 방법</h2><div class="ss-seg" id="helpSeg" role="group" aria-label="도움말 고르기"></div><button class="ss-btn ss-btn--quiet ss-btn--icon" type="button" data-close aria-label="닫기"><span data-ss-icon="close"></span></button></div>
   <div class="ss-dialog__body" id="helpBody"></div>
+  <div class="help-news"><button type="button" data-ss-news></button></div>
 </dialog>
 
 <dialog class="ss-dialog" id="cfmDlg" aria-labelledby="cfmTitle">
@@ -2414,7 +2486,7 @@ function buildQuick(){
 /* ══════════ 화면 동작 ══════════ */
 Object.assign(SongsamUI.ICONS,{
   back:'M15 6l-6 6 6 6', back2:'M9 7L4 12l5 5 M4 12h11a5 5 0 0 1 0 10h-3', check:'M4 5h16v11H4z M9 20h6 M8.5 10.5l2.5 2.5 4.5-4.5'});
-const VERSION='3.1.0';
+const VERSION=SongsamNews.version;
 const X='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
 const clone=o=>JSON.parse(JSON.stringify(o));
